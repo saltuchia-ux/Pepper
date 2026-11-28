@@ -18,8 +18,8 @@ import { commandAliases } from '../../config/commands/commandAliases.js';
 // Everyone can use it. No extra libraries needed.
 // ==========================================
 
-// black border (0x010101: Discord treats exactly 0x000000 as "no color")
-const BOX_COLOR = 0x010101;
+// same dark box as .afk
+const BOX_COLOR = 0x2b2d31;
 
 const key = (userId) => `user_timezone_${userId}`;
 
@@ -235,12 +235,9 @@ function helpEmbed(interaction, name) {
     return InteractionHelper.universalReply(interaction, { embeds: [embed] });
 }
 
-// Plain text that pings ONLY the person who used the command (never the person being looked up)
+// Every reply is a dark box like .afk (mentions inside a box show the name but never ping anyone)
 function pingSender(interaction, text) {
-    return InteractionHelper.universalReply(interaction, {
-        content: text,
-        allowedMentions: { users: [interaction.user.id] },
-    });
+    return InteractionHelper.universalReply(interaction, boxPayload(BOX_COLOR, text));
 }
 
 async function showTime(interaction, targetId) {
@@ -268,7 +265,7 @@ async function saveZone(interaction, location) {
     const zone = resolveTimezone(location);
 
     if (!zone) {
-        return plainReply(
+        return pingSender(
             interaction,
             `⚠️ <@${interaction.user.id}>: I couldn't find that place. Try a city like \`Los Angeles\` or a zone like \`America/New_York\``,
         );
