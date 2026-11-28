@@ -2,7 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { getFromDb, setInDb, deleteFromDb } from '../../utils/database.js';
 import { plainReply, extractUserId } from '../../utils/punishmentTools.js';
-import { boxPayload, successPayload } from '../../utils/replyStyle.js';
+import { boxPayload } from '../../utils/replyStyle.js';
 import { logger } from '../../utils/logger.js';
 import { commandAliases } from '../../config/commands/commandAliases.js';
 
@@ -18,7 +18,8 @@ import { commandAliases } from '../../config/commands/commandAliases.js';
 // Everyone can use it. No extra libraries needed.
 // ==========================================
 
-const BOX_COLOR = 0x2b2d31;
+// black border (0x010101: Discord treats exactly 0x000000 as "no color")
+const BOX_COLOR = 0x010101;
 
 const key = (userId) => `user_timezone_${userId}`;
 
@@ -279,8 +280,9 @@ async function saveZone(interaction, location) {
 
     return InteractionHelper.universalReply(
         interaction,
-        successPayload(
-            `<@${interaction.user.id}>: Your timezone is now **${zone.replace(/_/g, ' ')}** (it is ${formatTime(zone)})`,
+        boxPayload(
+            BOX_COLOR,
+            `✅ <@${interaction.user.id}>: Your timezone is now **${zone.replace(/_/g, ' ')}** (it is ${formatTime(zone)})`,
         ),
     );
 }
@@ -290,7 +292,7 @@ async function removeZone(interaction) {
 
     return InteractionHelper.universalReply(
         interaction,
-        successPayload(`<@${interaction.user.id}>: Your timezone was removed`),
+        boxPayload(BOX_COLOR, `✅ <@${interaction.user.id}>: Your timezone was removed`),
     );
 }
 
